@@ -5,11 +5,12 @@
 #
 # $Id: ucspi-tcp.spec,v 1.1 2016/02/04 18:12:41 vip-ire Exp $
 #
+%global debug_package %{nil}
 Summary: Command-line tools for building TCP client-server applications.
 %define name ucspi-tcp
 Name: %{name}
 %define version 0.88
-%define release 5
+%define release 6
 Version: %{version}
 Release: %{release}%{?dist}
 License: Daniel J. Bernstein
@@ -17,6 +18,7 @@ Group: Networking/Daemons
 Source: http://cr.yp.to/%{name}/%{name}-%{version}.tar.gz
 URL: http://cr.yp.to/ucspi-tcp.html
 Patch0: %{name}-%{version}.patch.2001020500
+Patch1: %{name}-%{version}-el8.patch
 BuildRoot: /var/tmp/%{name}-%{version}-%{release}-buildroot
 Provides: ucspi-tcp
 AutoReqProv: no
@@ -52,6 +54,9 @@ Interface, using the TCP protocol. UCSPI tools are available for several
 different networks.
 
 %changelog
+* Mon Mar 18 2024 Jean-Philippe Pialasse <jpp@koozali.org> 0.88-6.sme
+- patch to build on el8/SME11
+
 * Fri Jul 14 2023 BogusDateBot
 - Eliminated rpmbuild "bogus date" warnings due to inconsistent weekday,
   by assuming the date is correct and changing the weekday.
@@ -85,14 +90,15 @@ different networks.
 # final installed locations.
 
 %patch0 -p1
+%patch1 -p1
 
 # Create the relative installation directory.
 
 mkdir -p ./root/usr
 
 %build
-echo gcc -O2 --include /usr/include/errno.h > conf-cc
-make
+#echo gcc -O2 --include /usr/include/errno.h > conf-cc
+make CC="gcc"  CFLAGS="$RPM_OPT_FLAGS --include /usr/include/errno.h"  LDFLAGS="-s"
 
 %install
 make setup
